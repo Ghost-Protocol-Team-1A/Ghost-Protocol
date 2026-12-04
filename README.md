@@ -136,6 +136,26 @@ Colors are always paired with the text label, never used alone.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  Investigator["Investigator"] --> Web
+  subgraph Container["One container on Render"]
+    Web["Next.js website<br/>public on $PORT"] -- "API_URL<br/>127.0.0.1:8000" --> API["FastAPI<br/>evidence engine"]
+    subgraph Domain["Domain services · plain Python"]
+      direction LR
+      Ingest["ingest<br/>SHA-256, type"] --> Extract["extract<br/>events + locators"] --> Normalize["normalize<br/>clock offsets"] --> Rules["rules<br/>named conflicts"] --> Findings["findings<br/>claims, reviews"] --> Report["report<br/>Markdown + JSON"]
+    end
+    API --> Domain
+  end
+  Seed["seed/case_001<br/>demo case"] --> Domain
+  Domain --> Persist[("Saved cases + original files<br/>PostgreSQL or GP_DATA_DIR")]
+  API -. "optional, ANTHROPIC_API_KEY" .-> Claude["Claude<br/>drafts and suggestions,<br/>citations checked"]
+```
+
+The website is the only public process; the API listens on `127.0.0.1` inside the same container. The
+seeded demo case is rebuilt on every start, and Claude's suggestions never write to the timeline until a
+person accepts them.
+
 | Layer       | Choice                                   | Why |
 | ----------- | ---------------------------------------- | --- |
 | Frontend    | Next.js (App Router), React, TypeScript  | Workstation and public site in one app |
