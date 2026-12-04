@@ -142,7 +142,7 @@ flowchart LR
   subgraph Container["One container on Render"]
     Web["Next.js website<br/>public on $PORT"] -- "API_URL<br/>127.0.0.1:8000" --> API["FastAPI<br/>evidence engine"]
     subgraph Domain["Domain services · plain Python"]
-      direction LR
+      direction TB
       Ingest["ingest<br/>SHA-256, type"] --> Extract["extract<br/>events + locators"] --> Normalize["normalize<br/>clock offsets"] --> Rules["rules<br/>named conflicts"] --> Findings["findings<br/>claims, reviews"] --> Report["report<br/>Markdown + JSON"]
     end
     API --> Domain
